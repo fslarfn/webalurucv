@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { permanentRedirect } from 'next/navigation'
 import { createPublicClient } from '@/lib/supabase/public'
 import { ProductGrid } from '@/components/product/ProductGrid'
+import Link from 'next/link'
+import { ProjectConsultation } from '@/components/catalog/ProjectConsultation'
 import { ProductFilter } from '@/components/product/ProductFilter'
 import { SHAPES } from '@/lib/constants'
 import { SHAPE_SLUGS } from '@/lib/landing'
@@ -54,9 +56,14 @@ export default async function KatalogPage({ searchParams }: Props) {
         <strong>Jabodetabek</strong>
       </p>
 
+      <Link href="/#model-interaktif" className="inline-block mb-8 rounded-full bg-teal-700 px-5 py-3 font-semibold text-white">
+        Jelajahi model 3D jendela dan pintu
+      </Link>
+      <h2 className="text-2xl font-bold mb-4">Produk tersedia</h2>
       <ProductFilter current={safeShape} />
 
       <ProductGrid products={products ?? []} />
+      <ProjectConsultation />
     </div>
   )
 }

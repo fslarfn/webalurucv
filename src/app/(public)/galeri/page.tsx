@@ -3,8 +3,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { createPublicClient } from '@/lib/supabase/public'
 import { WA_URL } from '@/lib/constants'
-import { TIKTOK_PROFILE_URL, getTikTokVideosWithMeta } from '@/lib/videos'
-import { TikTokLite } from '@/components/gallery/TikTokLite'
+import { TIKTOK_PROFILE_URL, TIKTOK_VIDEOS } from '@/lib/videos'
+import { VideoFeed } from '@/components/gallery/VideoFeed'
 
 export const metadata: Metadata = {
   title: 'Galeri Proyek — Hasil Pemasangan Jendela Aluminium',
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export const revalidate = 300
 
 export default async function GaleriPage() {
-  const videos = await getTikTokVideosWithMeta()
+  const videos = TIKTOK_VIDEOS
   const supabase = createPublicClient()
   const { data: items } = await supabase
     .from('gallery_projects')
@@ -101,17 +101,7 @@ export default async function GaleriPage() {
           </a>
           .
         </p>
-        <div className="flex flex-wrap gap-6 justify-center sm:justify-start">
-          {videos.map((v) => (
-            <TikTokLite
-              key={v.id}
-              videoId={v.id}
-              url={v.url}
-              label={v.label}
-              thumbnail={v.thumbnail}
-            />
-          ))}
-        </div>
+        <VideoFeed videos={videos} />
       </section>
 
       <div className="mt-14 bg-tosca-light rounded-2xl p-8 text-center">

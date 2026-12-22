@@ -1,0 +1,29 @@
+.hero { background:#e5f6f3; border-bottom:1px solid #bddbd4; color:#1f2d2c; }
+.inner { max-width:1152px; margin:auto; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:48px; padding:52px 24px; }
+.brand { color:#176e68; font-size:14px; font-weight:700; margin-bottom:14px; }
+.copy h1 { font-size:clamp(36px,4.3vw,58px); line-height:1.1; font-weight:750; letter-spacing:-.045em; max-width:620px; }
+.description { color:#385650; font-size:18px; line-height:1.6; margin-top:18px; max-width:550px; }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+.primary,.secondary { border-radius:24px; padding:12px 20px; font-weight:700; font-size:15px; }
+.primary { background:#176e68; color:white; }
+.secondary { border:1px solid #83aaa2; color:#24554e; background:#fff; }
+.visual { min-width:0; }
+.frame { border:1px solid #a7cbc3; background:#d5ece6; padding:8px; border-radius:20px; }
+.caption { display:flex; justify-content:space-between; gap:8px; font-size:13px; color:#365b53; margin-top:10px; }
+.caption span:first-child { font-weight:700; }
+.fallback { aspect-ratio:16/9; display:grid; place-items:center; }
+.fallback svg { width:65%; height:90%; }
+.services { background:#fff; border-top:1px solid #bddbd4; }
+.serviceInner { max-width:1152px; margin:auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:14px; font-weight:650; color:#254b43; }
+.serviceInner b { color:#176e68; margin-right:5px; }
+.serviceInner a { text-decoration:underline; color:#176e68; }
+.hero a:focus-visible { outline:3px solid #176e68; outline-offset:3px; }
+@media(max-width:800px) {
+  .inner { grid-template-columns:1fr; gap:22px; padding:28px 18px 20px; }
+  .copy h1 { font-size:clamp(30px,8vw,42px); letter-spacing:-.035em; }
+  .description { font-size:16px; line-height:1.55; margin-top:12px; }
+  .brand { margin-bottom:9px; font-size:13px; }
+  .actions { margin-top:16px; }
+  .primary,.secondary { padding:11px 16px; font-size:14px; }
+  .serviceInner { padding:12px 18px; gap:8px 14px; font-size:12px; }
+}

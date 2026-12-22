@@ -10,12 +10,12 @@ export function Footer() {
         <div>
           <div className="mb-3">
             <Image
-              src="/logo.jpeg"
+              src="/logo-footer.png"
               alt="Alucurv"
               width={140}
               height={42}
-              style={{ width: 'auto', height: '40px' }}
-              className="object-contain brightness-0 invert"
+              style={{ width: 'auto', height: '92px' }}
+              className="object-contain"
             />
           </div>
           <p>

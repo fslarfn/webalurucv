@@ -1,0 +1,15 @@
+.model { min-width:0; }
+.stage { min-height:300px; display:grid; place-items:center; perspective:850px; overflow:hidden; background-color:#e5f6f5; background-image:linear-gradient(#badbd5 1px,transparent 1px),linear-gradient(90deg,#badbd5 1px,transparent 1px); background-size:22px 22px; border-radius:16px; }
+.scene { width:min(75%,330px); aspect-ratio:300 / 260; position:relative; transform-style:preserve-3d; }
+.plane { position:absolute; inset:0; backface-visibility:visible; }
+.plane svg { width:100%; height:100%; }
+.controls { margin-top:16px; }
+.controlRow { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+.controlRow button,.parts button { border:1px solid #9bbfb8; border-radius:20px; padding:7px 12px; font-size:14px; color:#24554e; background:white; }
+.controlRow label { display:flex; align-items:center; gap:8px; font-size:13px; color:#365450; }
+.controlRow input { width:95px; accent-color:#176e68; }
+.parts { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
+.parts button[aria-pressed=true] { background:#176e68; color:white; }
+.description { margin-top:8px; font-size:14px; color:#365450; }
+.caption { margin-top:8px; font-size:12px; color:#526660; }
+.model button:focus-visible,.model input:focus-visible { outline:3px solid #16877f; outline-offset:2px; }

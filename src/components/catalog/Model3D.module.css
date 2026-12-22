@@ -1,0 +1,8 @@
+.model { background:#e5f6f3; border-radius:12px; overflow:hidden; }
+.model svg { display:block; width:100%; max-height:420px; touch-action:pan-y; cursor:grab; }
+.model svg:active { cursor:grabbing; touch-action:none; }
+.controls { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; padding:12px 16px 0; }
+.controls label { display:flex; align-items:center; gap:8px; font-size:12px; color:#28564e; }
+.controls input { width:90px; accent-color:#176e68; }
+.controls button { color:#176e68; font-size:13px; text-decoration:underline; }
+.model p { padding:8px 16px 14px; font-size:12px; color:#42655d; }

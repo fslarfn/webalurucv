@@ -1,93 +1,100 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { OrderPlanner } from '@/components/order/OrderPlanner'
+import { OrderExamples } from '@/components/order/OrderExamples'
 import { WA_URL } from '@/lib/constants'
+import styles from './order.module.css'
 
 export const metadata: Metadata = {
-  title: 'Cara Pemesanan',
-  description:
-    'Cara memesan jendela aluminium custom Alucurv: konsultasi, survei, DP, produksi, hingga pengiriman ke Jabodetabek.',
+  title: 'Cara Pemesanan Jendela Aluminium Custom',
+  description: 'Pilih bentuk jendela aluminium, isi kebutuhan awal, dan konsultasikan ukuran serta penawaran dengan tim Alucurv di Jabodetabek.',
   alternates: { canonical: '/cara-pemesanan' },
 }
 
-const STEPS = [
-  {
-    num: 1,
-    title: 'Konsultasi',
-    desc: 'Hubungi kami via WhatsApp. Ceritakan kebutuhan Anda: bentuk jendela, area, dan estimasi ukuran. Kami bantu tentukan spesifikasi yang tepat.',
-  },
-  {
-    num: 2,
-    title: 'Ukuran & Quote',
-    desc: 'Diskusikan ukuran dan detail jendela via WhatsApp. Bisa kirim foto lubang jendela untuk referensi. Setelah detail disepakati, kami kirimkan penawaran harga.',
-  },
-  {
-    num: 3,
-    title: 'DP & Produksi',
-    desc: 'Setelah sepakat, bayar Down Payment (DP) via transfer bank. Jendela langsung masuk antrian produksi di workshop kami.',
-  },
-  {
-    num: 4,
-    title: 'Pelunasan',
-    desc: 'Saat jendela selesai diproduksi, kami kirimkan foto hasil. Lakukan pelunasan sisa pembayaran sebelum pengiriman.',
-  },
-  {
-    num: 5,
-    title: 'Kirim & Pasang',
-    desc: 'Jendela dikirim dengan armada kami sendiri — aman untuk produk besar dan rapuh. Layanan pemasangan tersedia, hubungi kami untuk info lebih lanjut.',
-  },
+const steps = [
+  ['Konsultasi kebutuhan', 'Pilih bentuk, kirim lokasi dan foto bukaan jendela melalui WhatsApp. Tim membantu membahas pilihan desain.'],
+  ['Survei dan pengukuran lokasi', 'Jadwalkan pengukuran bukaan di lokasi. Tim membahas ukuran, pilihan kaca, dan penawaran sebelum produksi.'],
+  ['DP dan produksi', 'Setelah spesifikasi dan harga disepakati, lakukan DP sesuai kesepakatan. Produk dibuat di workshop.'],
+  ['Pengecekan dan pelunasan', 'Tim mengirim foto hasil produksi. Pelunasan dilakukan sebelum pengiriman sesuai kesepakatan.'],
+  ['Pengiriman dan pemasangan', 'Tim mengatur pengiriman dan pemasangan sesuai jadwal yang disepakati. Biaya survei dan pemasangan dikonfirmasi saat konsultasi.'],
 ]
+
+function HeroDrawing() {
+  return (
+    <svg viewBox="0 0 400 340" role="img" aria-label="Ilustrasi teknis kusen jendela lengkung aluminium" className={styles.figure}>
+      <defs>
+        <pattern id="hero-grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" stroke="#a9ccc6" fill="none" strokeWidth=".8" /></pattern>
+        <linearGradient id="hero-glass" x2="1" y2="1"><stop stopColor="#f5fffd" /><stop offset="1" stopColor="#91cfc6" /></linearGradient>
+      </defs>
+      <rect width="400" height="340" rx="18" fill="url(#hero-grid)" />
+      <g fill="none" stroke="#7daea5" strokeDasharray="5 5">
+        <path d="M200 26V300 M42 160H358" />
+      </g>
+      <path d="M110 254V140 A90 90 0 0 1 290 140 V254 Z" fill="url(#hero-glass)" stroke="#294744" strokeWidth="12" strokeLinejoin="round" />
+      <path d="M120 244V140 A80 80 0 0 1 280 140 V244 Z M120 145H280 M200 62V244" fill="none" stroke="#527d77" strokeWidth="4" />
+      <g fill="none" stroke="#16877f" strokeWidth="1.5">
+        <path d="M110 280H290 M110 270V290 M290 270V290 M78 50V254 M68 50H88 M68 254H88" />
+      </g>
+      <g fill="#216e68" fontFamily="Arial, sans-serif" fontSize="12">
+        <text x="200" y="300" textAnchor="middle">Lebar custom</text>
+        <text x="55" y="152" transform="rotate(-90 55 152)" textAnchor="middle">Tinggi custom</text>
+        <text x="200" y="325" textAnchor="middle">Ilustrasi kusen aluminium</text>
+      </g>
+    </svg>
+  )
+}
 
 export default function CaraPemesananPage() {
   return (
-    <div className="max-w-3xl mx-auto px-5 py-12">
-      <h1 className="text-3xl font-bold mb-3">Cara Pemesanan</h1>
-      <p className="text-gray-600 mb-10">
-        Kami menggunakan sistem pembayaran bertahap: DP di awal, pelunasan
-        sebelum pengiriman — untuk keamanan kedua belah pihak.
-      </p>
-
-      <div className="space-y-8 mb-12">
-        {STEPS.map((step, i) => (
-          <div key={step.num} className="flex gap-5">
-            <div className="shrink-0">
-              <div className="w-11 h-11 bg-tosca text-white rounded-full flex items-center justify-center font-bold text-lg">
-                {step.num}
-              </div>
-              {i < STEPS.length - 1 && (
-                <div className="w-0.5 h-full bg-tosca/20 mx-auto mt-2" />
-              )}
-            </div>
-            <div className="pb-8">
-              <h2 className="font-bold text-lg mb-1">{step.title}</h2>
-              <p className="text-gray-600">{step.desc}</p>
+    <div className={styles.page}>
+      <section className={styles.hero}>
+        <div className={styles.heroInner}>
+          <div>
+            <p className={styles.kicker}>Panduan pemesanan Alucurv</p>
+            <h1>Layanan ukur dan pasang jendela aluminium</h1>
+            <p>Alucurv membantu pengukuran di lokasi, produksi sesuai ukuran, pengiriman, dan pemasangan jendela aluminium custom di Jabodetabek.</p>
+            <div className={styles.actions}>
+              <a className={styles.primary} href="#rencana">Mulai rencana pesanan</a>
+              <Link className={styles.secondary} href="/galeri">Lihat proyek</Link>
             </div>
           </div>
-        ))}
-      </div>
-
-      <div className="bg-tosca-light rounded-xl p-6 text-center">
-        <p className="font-bold text-lg mb-2">Siap mulai konsultasi?</p>
-        <p className="text-gray-600 text-sm mb-4">
-          Chat langsung dengan tim kami via WhatsApp — response cepat pada jam
-          operasional.
-        </p>
-        <div className="flex flex-wrap gap-3 justify-center">
-          <a
-            href={WA_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-tosca text-white font-medium px-6 py-3 rounded-full hover:bg-tosca-dark transition"
-          >
-            Chat WhatsApp
-          </a>
-          <Link
-            href="/penawaran"
-            className="bg-white border border-gray-300 font-medium px-6 py-3 rounded-full hover:border-tosca transition"
-          >
-            Isi Form Penawaran
-          </Link>
+          <HeroDrawing />
         </div>
-      </div>
+      </section>
+      <nav className={styles.nav} aria-label="Bagian panduan">
+        <div className={styles.navInner}>
+          <a href="#rencana">Pilih bentuk & ukuran</a>
+          <a href="#tahapan">Tahapan pemesanan</a>
+          <a href="#proyek">Dokumentasi proyek</a>
+        </div>
+      </nav>
+      <section id="rencana" className={styles.section}>
+        <h2>Rencanakan jendela Anda</h2>
+        <p className={styles.intro}>Coba pilihan bentuk untuk melihat ilustrasinya. Isi ukuran jika sudah tersedia, lalu kirim kebutuhan awal melalui WhatsApp.</p>
+        <OrderPlanner />
+      </section>
+      <section id="tahapan" className={styles.section}>
+        <h2>Dari pengukuran sampai pemasangan</h2>
+        <p className={styles.intro}>Lima tahap layanan jendela custom Alucurv.</p>
+        <ol className={styles.steps}>
+          {steps.map(([title, desc], i) => (
+            <li className={styles.step} key={title}>
+              <span className={styles.num}>{String(i + 1).padStart(2, '0')}</span>
+              <div><h3>{title}</h3><p>{desc}</p></div>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section id="proyek" className={styles.section}>
+        <h2>Inspirasi produk Alucurv</h2>
+        <p className={styles.intro}>Lihat contoh produk untuk memilih bentuk dan detail jendela. Dokumentasi pemasangan tersedia di galeri.</p>
+        <OrderExamples />
+        <div className={styles.projects}>
+          <Link href="/galeri">Galeri proyek</Link>
+          <Link href="/katalog">Katalog produk</Link>
+          <a href={WA_URL} target="_blank" rel="noopener noreferrer">Chat langsung</a>
+        </div>
+      </section>
     </div>
   )
 }
