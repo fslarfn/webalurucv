@@ -7,6 +7,40 @@ import styles from './Model3D.module.css'
 type Point = [number, number]
 type Vec = [number, number, number]
 
+function clipAxis(points:Point[], axis:0|1, edge:number, greater:boolean):Point[] {
+  const out:Point[]=[]
+  for(let i=0;i<points.length;i++){
+    const a=points[i], b=points[(i+1)%points.length]
+    const inside=(p:Point)=>greater ? p[axis]>=edge : p[axis]<=edge
+    if(inside(a)) out.push(a)
+    if(inside(a)!==inside(b)){
+      const t=(edge-a[axis])/(b[axis]-a[axis])
+      out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])
+    }
+  }
+  return out
+}
+
+function clipPolygon(subject:Point[], boundary:Point[]):Point[] {
+  let result=subject
+  const area=boundary.reduce((s,a,i)=>{const b=boundary[(i+1)%boundary.length];return s+a[0]*b[1]-b[0]*a[1]},0)
+  const sign=area>=0 ? 1 : -1
+  for(let i=0;i<boundary.length && result.length;i++){
+    const a=boundary[i], b=boundary[(i+1)%boundary.length], input=result
+    const side=(p:Point)=>sign*((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]))
+    result=[]
+    for(let j=0;j<input.length;j++){
+      const p=input[j], q=input[(j+1)%input.length], sp=side(p), sq=side(q)
+      if(sp>=-1e-7) result.push(p)
+      if((sp>=-1e-7)!==(sq>=-1e-7)){
+        const t=sp/(sp-sq)
+        result.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])
+      }
+    }
+  }
+  return result
+}
+
 function outline(shape: Shape, w: number, h: number): Point[] {
   if (shape === 'circle' || shape === 'oval') {
     return Array.from({ length: 64 }, (_, i) => {
@@ -60,6 +94,7 @@ export function Model3D({ shape, opening, layout, width, height, open, label, vi
   }
   const faces: { points: Vec[]; fill:string; stroke:string }[] = []
   const add = (points:Vec[], fill:string, stroke='#34554f') => faces.push({points:points.map(project),fill,stroke})
+  const detailed = ['fan-double','gothic-double','capsule-fan','circle-double'].includes(layout)
   const count = layout === 'double' ? 2 : layout === 'triple' ? 3 : layout === 'quad' ? 4 : 1
   const ring = (points:Point[], z:number, moving=false, panel=0):Vec[] => points.map(([x,y]) => {
     if (!moving || !open || opening === 'fixed') return [x,y,z]
@@ -77,12 +112,87 @@ export function Model3D({ shape, opening, layout, width, height, open, label, vi
   }
   const back=ring(outer,-depth/2), front=ring(outer,depth/2)
   const innerBack=ring(inner,-depth/2), innerFront=ring(inner,depth/2)
-  sides(back,front,'#345951')
-  sides(innerBack,innerFront,'#53766d')
+  sides(back,front,detailed ? '#26333a' : '#345951')
+  sides(innerBack,innerFront,detailed ? '#48565e' : '#53766d')
   function rim(a:Vec[],b:Vec[]) {
-    for(let i=0;i<a.length;i++){const j=(i+1)%a.length;add([a[i],a[j],b[j],b[i]],'#486e65','#35554e')}
+    for(let i=0;i<a.length;i++){const j=(i+1)%a.length;add([a[i],a[j],b[j],b[i]],detailed ? '#303d45' : '#486e65',detailed ? '#202c34' : '#35554e')}
   }
   rim(back,innerBack); rim(front,innerFront)
+  if(detailed){
+    const metal='#303d45', edge='#202c34', glass='#acd5df'
+    function pane(boundary:Point[], hinge?:number, direction=1, decoration?: (bar:(a:Point,b:Point,thick:number)=>void)=>void){
+      if(boundary.length<3) return
+      const xs=boundary.map(p=>p[0]), ys=boundary.map(p=>p[1])
+      const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys)
+      const cx=(minX+maxX)/2, cy=(minY+maxY)/2
+      const sx=Math.max(.7,1-2*thickness/(maxX-minX)), sy=Math.max(.7,1-2*thickness/(maxY-minY))
+      const inset=boundary.map(([x,y]):Point=>[cx+(x-cx)*sx,cy+(y-cy)*sy])
+      function transform(points:Point[],z:number):Vec[]{
+        const angle=rad(open && hinge!==undefined ? -48*direction : 0)
+        return points.map(([x,y])=> hinge===undefined ? [x,y,z] :
+          [hinge+(x-hinge)*Math.cos(angle)+z*Math.sin(angle),y,-(x-hinge)*Math.sin(angle)+z*Math.cos(angle)])
+      }
+      const a=transform(boundary,depth*.18), b=transform(inset,depth*.18)
+      const rear=transform(boundary,-depth*.18)
+      sides(rear,a,metal)
+      for(let i=0;i<a.length;i++){
+        const j=(i+1)%a.length
+        add([a[i],a[j],b[j],b[i]],metal,edge)
+      }
+      add(transform(inset,0),glass,'#678e9b')
+      const reflection=clipPolygon([[minX,minY+(maxY-minY)*.23],[minX,minY+(maxY-minY)*.34],
+        [maxX,minY+(maxY-minY)*.82],[maxX,minY+(maxY-minY)*.71]],inset)
+      if(reflection.length>=3) add(transform(reflection,depth*.02),'#c9e6eb','#c9e6eb')
+      const bar=(p:Point[],z=depth*.2)=>{
+        const clipped=clipPolygon(p,inset)
+        if(clipped.length>=3) add(transform(clipped,z),metal,edge)
+      }
+      const strip=(p:Point,q:Point,t:number)=>{
+        const len=Math.hypot(q[0]-p[0],q[1]-p[1]) || 1
+        const dx=-(q[1]-p[1])*t/(2*len), dy=(q[0]-p[0])*t/(2*len)
+        bar([[p[0]+dx,p[1]+dy],[q[0]+dx,q[1]+dy],[q[0]-dx,q[1]-dy],[p[0]-dx,p[1]-dy]])
+      }
+      decoration?.(strip)
+      if(hinge!==undefined){
+        const x=direction>0 ? maxX-thickness*1.8 : minX+thickness*1.8
+        const y=cy
+        add(transform([[x,y],[x+thickness*.45,y],[x+thickness*.45,y-thickness*2.2],[x,y-thickness*2.2]],depth*.24),'#b09a6c',edge)
+      }
+    }
+    type Strip = (a:Point,b:Point,thick:number)=>void
+    const grid=(columns:number,rows:number)=>(strip:Strip)=>{
+      for(let i=1;i<columns;i++){const x=-w/2+w*i/columns;strip([x,-h],[x,h],thickness*.75)}
+      for(let i=1;i<rows;i++){const y=-h/2+h*i/rows;strip([-w,y],[w,y],thickness*.75)}
+    }
+    const fan=(center:number,up:boolean)=>(strip:Strip)=>{
+      const radius=w*.24, start=up ? 0 : Math.PI
+      for(const f of [0.25,0.5,0.75]){
+        const t=start+Math.PI*f
+        strip([radius*Math.cos(t),center+radius*Math.sin(t)],[w*Math.cos(t),center+w*Math.sin(t)],thickness*.8)
+      }
+      for(let i=0;i<32;i++){
+        const t=start+Math.PI*i/32, u=start+Math.PI*(i+1)/32
+        strip([radius*Math.cos(t),center+radius*Math.sin(t)],[radius*Math.cos(u),center+radius*Math.sin(u)],thickness*.8)
+      }
+    }
+    const below=(y:number)=>clipAxis(inner,1,y,false)
+    const above=(y:number)=>clipAxis(inner,1,y,true)
+    if(layout==='fan-double' || layout==='gothic-double'){
+      const spring=h/2-Math.min(w/2,h*.45)
+      pane(above(spring),undefined,1,layout==='fan-double' ? fan(spring,true) : undefined)
+      const lower=below(spring)
+      pane(clipAxis(lower,0,0,false),-w/2,1,layout==='fan-double' ? grid(4,4) : undefined)
+      pane(clipAxis(lower,0,0,true),w/2,-1,layout==='fan-double' ? grid(4,4) : undefined)
+    } else if(layout==='capsule-fan'){
+      const cap=h/2-w/2
+      pane(above(cap),undefined,1,fan(cap,true))
+      pane(below(-cap),undefined,1,fan(-cap,false))
+      pane(clipAxis(above(-cap),1,cap,false),-w/2,1,grid(2,2))
+    } else {
+      pane(clipAxis(inner,0,0,false),-w/2,1,grid(4,3))
+      pane(clipAxis(inner,0,0,true),w/2,-1,grid(4,3))
+    }
+  } else {
   function clip(points:Point[], edge:number, keepRight:boolean):Point[] {
     const out:Point[]=[]
     for(let i=0;i<points.length;i++){
@@ -129,6 +239,7 @@ export function Model3D({ shape, opening, layout, width, height, open, label, vi
   if(shape === 'arch' && opening === 'swing' || shape === 'rect' && opening !== 'fixed') {
     const x=w*.32, y=-h*.08
     add(ring([[x,y],[x+2,y],[x+2,y-12],[x,y-12]],depth*.2,true),'#b9a16d')
+  }
   }
   faces.sort((a,b) => a.points.reduce((s,p)=>s+p[2],0)/a.points.length - b.points.reduce((s,p)=>s+p[2],0)/b.points.length)
   return (

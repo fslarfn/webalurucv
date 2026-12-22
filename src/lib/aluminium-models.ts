@@ -1,7 +1,7 @@
 export type ModelGroup = 'Jendela' | 'Pintu' | 'Bentuk'
 export type ModelShape = 'circle' | 'arch' | 'half' | 'oval' | 'rect' | 'gothic' | 'segmental' | 'capsule'
 export type ModelOpening = 'fixed' | 'swing' | 'slide' | 'pivot' | 'awning' | 'fold'
-export type ModelLayout = 'single' | 'double' | 'triple' | 'quad' | 'grid' | 'transom' | 'lower' | 'louver' | 'panel' | 'bay' | 'arch-transom' | 'frame'
+export type ModelLayout = 'single' | 'double' | 'triple' | 'quad' | 'grid' | 'transom' | 'lower' | 'louver' | 'panel' | 'bay' | 'arch-transom' | 'frame' | 'fan-double' | 'gothic-double' | 'capsule-fan' | 'circle-double'
 export type AluminiumModel = {
   id: string; name: string; group: ModelGroup; shape: ModelShape
   opening: ModelOpening; layout: ModelLayout; width: number; height: number
@@ -27,6 +27,10 @@ const windows: Entry[] = [
   ['Jalousie kisi kaca','rect','awning','louver',800,1100],
   ['Pivot jendela lebar','rect','pivot','single',1500,1100],
   ['Arch jendela kaca mati','arch','fixed','transom',1200,1700],
+  ['Jendela arch kipas 2 daun kisi','arch','swing','fan-double',1100,2000],
+  ['Jendela gothic 2 daun','gothic','swing','gothic-double',1000,1600],
+  ['Jendela oval kapsul kipas','capsule','swing','capsule-fan',700,1600],
+  ['Jendela bulat 2 daun kisi','circle','swing','circle-double',1000,1000],
 ]
 const doors: Entry[] = [
   ['Pintu lengkung satu daun','arch','swing','single',900,2100],
